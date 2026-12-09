@@ -91,4 +91,20 @@ public class SubscriberMongoRepositoryTest {
 		assertThat(subscriber.getId()).isEqualTo("2");
 		assertThat(subscriber.getName()).isEqualTo("test2");
 	}
+
+	@Test
+	public void testSaveNewSubscriber() {
+		Subscriber subscriber = new Subscriber("3", "test3", "test3@example.com", "Premium", null, null, "ACTIVE");
+
+		subscriberRepository.save(subscriber);
+
+		Document document = subscriberCollection.find(new Document("id", "3")).first();
+
+		assertThat(document).isNotNull();
+		assertThat(document.getString("id")).isEqualTo("3");
+		assertThat(document.getString("name")).isEqualTo("test3");
+		assertThat(document.getString("email")).isEqualTo("test3@example.com");
+		assertThat(document.getString("subscriptionType")).isEqualTo("Premium");
+		assertThat(document.getString("status")).isEqualTo("ACTIVE");
+	}
 }
