@@ -60,4 +60,16 @@ public class SubscriberMongoRepositoryTest {
 	public void testFindAllWhenDatabaseIsEmpty() {
 		assertThat(subscriberRepository.findAll()).isEmpty();
 	}
+
+	@Test
+	public void testFindAllWhenDatabaseIsNotEmpty() {
+		addTestSubscriberToDatabase("1", "test1");
+		addTestSubscriberToDatabase("2", "test2");
+
+		assertThat(subscriberRepository.findAll()).hasSize(2);
+	}
+
+	private void addTestSubscriberToDatabase(String id, String name) {
+		subscriberCollection.insertOne(new Document().append("id", id).append("name", name));
+	}
 }

@@ -9,6 +9,9 @@ import com.example.subscribermanager.repository.SubscriberRepository;
 import com.mongodb.MongoClient;
 import com.mongodb.client.MongoCollection;
 import java.util.Collections;
+import java.time.LocalDate;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 public class SubscriberMongoRepository implements SubscriberRepository {
 
@@ -23,7 +26,20 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 
 	@Override
 	public List<Subscriber> findAll() {
-	    return Collections.emptyList();
+		return StreamSupport.stream(subscriberCollection.find().spliterator(), false)
+				.map(this::fromDocumentToSubscriber).collect(Collectors.toList());
+	}
+
+	private Subscriber fromDocumentToSubscriber(Document document) {
+		return new Subscriber(document.getString("id"), document.getString("name"), document.getString("email"),
+				document.getString("subscriptionType"),
+				document.getDate("startDate") == null ? null
+						: document.getDate("startDate").toInstant().atZone(java.time.ZoneId.systemDefault())
+								.toLocalDate(),
+				document.getDate("endDate") == null ? null
+						: document.getDate("endDate").toInstant().atZone(java.time.ZoneId.systemDefault())
+								.toLocalDate(),
+				document.getString("status"));
 	}
 
 	@Override
