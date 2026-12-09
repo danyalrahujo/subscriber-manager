@@ -12,6 +12,7 @@ import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
+import java.util.List;
 
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
@@ -20,6 +21,8 @@ import com.mongodb.client.MongoDatabase;
 
 import de.bwaldvogel.mongo.MongoServer;
 import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 public class SubscriberMongoRepositoryTest {
 
@@ -106,5 +109,20 @@ public class SubscriberMongoRepositoryTest {
 		assertThat(document.getString("email")).isEqualTo("test3@example.com");
 		assertThat(document.getString("subscriptionType")).isEqualTo("Premium");
 		assertThat(document.getString("status")).isEqualTo("ACTIVE");
+	}
+
+	@Test
+	public void testDelete() {
+		addTestSubscriberToDatabase("1", "test1");
+
+		subscriberRepository.delete("1");
+
+		assertThat(readAllSubscribersFromDatabase()).isEmpty();
+	}
+
+	private List<Subscriber> readAllSubscribersFromDatabase() {
+		return StreamSupport.stream(subscriberCollection.find().spliterator(), false)
+				.map(d -> new Subscriber("" + d.get("id"), "" + d.get("name"), null, null, null, null, null))
+				.collect(Collectors.toList());
 	}
 }
