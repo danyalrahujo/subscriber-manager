@@ -1,4 +1,5 @@
 package com.example.subscribermanager.repository.mongo;
+import com.example.subscribermanager.model.Subscriber;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.Test;
@@ -71,5 +72,19 @@ public class SubscriberMongoRepositoryTest {
 
 	private void addTestSubscriberToDatabase(String id, String name) {
 		subscriberCollection.insertOne(new Document().append("id", id).append("name", name));
+	}
+
+	@Test
+	public void testFindByIdNotFound() {
+		assertThat(subscriberRepository.findById("1")).isNull();
+	}
+
+	@Test
+	public void testFindByIdFound() {
+		addTestSubscriberToDatabase("1", "test1");
+		addTestSubscriberToDatabase("2", "test2");
+
+		assertThat(subscriberRepository.findById("2"))
+				.isEqualTo(new Subscriber("2", "test2", null, null, null, null, null));
 	}
 }
