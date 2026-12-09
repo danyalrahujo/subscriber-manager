@@ -56,6 +56,11 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 
 	@Override
 	public void save(Subscriber subscriber) {
+		subscriberCollection.insertOne(new Document().append("id", subscriber.getId())
+				.append("name", subscriber.getName()).append("email", subscriber.getEmail())
+				.append("subscriptionType", subscriber.getSubscriptionType())
+				.append("startDate", subscriber.getStartDate()).append("endDate", subscriber.getEndDate())
+				.append("status", subscriber.getStatus()));
 	}
 
 	@Override
