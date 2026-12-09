@@ -8,6 +8,7 @@ import com.example.subscribermanager.model.Subscriber;
 import com.example.subscribermanager.repository.SubscriberRepository;
 import com.mongodb.MongoClient;
 import com.mongodb.client.MongoCollection;
+import java.util.Collections;
 
 public class SubscriberMongoRepository implements SubscriberRepository {
 
@@ -22,7 +23,7 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 
 	@Override
 	public List<Subscriber> findAll() {
-		return null;
+	    return Collections.emptyList();
 	}
 
 	@Override
