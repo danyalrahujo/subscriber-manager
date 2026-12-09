@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.time.LocalDate;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+import com.mongodb.client.model.Filters;
 
 public class SubscriberMongoRepository implements SubscriberRepository {
 
@@ -44,6 +45,12 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 
 	@Override
 	public Subscriber findById(String id) {
+		Document document = subscriberCollection.find(Filters.eq("id", id)).first();
+
+		if (document != null) {
+			return fromDocumentToSubscriber(document);
+		}
+
 		return null;
 	}
 
