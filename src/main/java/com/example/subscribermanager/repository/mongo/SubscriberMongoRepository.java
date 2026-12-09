@@ -65,5 +65,6 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 
 	@Override
 	public void delete(String id) {
+		subscriberCollection.deleteOne(Filters.eq("id", id));
 	}
 }
