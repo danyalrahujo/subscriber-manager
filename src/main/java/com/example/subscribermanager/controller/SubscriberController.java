@@ -31,5 +31,14 @@ public class SubscriberController {
 	}
 
 	public void deleteSubscriber(Subscriber subscriber) {
+		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
+
+		if (existingSubscriber == null) {
+			subscriberView.showError("No existing subscriber with id " + subscriber.getId(), subscriber);
+			return;
+		}
+
+		subscriberRepository.delete(subscriber.getId());
+		subscriberView.subscriberRemoved(subscriber);
 	}
 }
