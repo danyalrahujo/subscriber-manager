@@ -73,4 +73,27 @@ public class SubscriberControllerTest {
 
 		verify(subscriberView).showError("Already existing subscriber with id 1", subscriber);
 	}
+
+	@Test
+	public void testDeleteSubscriberWhenSubscriberExists() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "Premium", null, null, "ACTIVE");
+
+		when(subscriberRepository.findById("1")).thenReturn(subscriber);
+
+		subscriberController.deleteSubscriber(subscriber);
+
+		verify(subscriberRepository).delete("1");
+		verify(subscriberView).subscriberRemoved(subscriber);
+	}
+
+	@Test
+	public void testDeleteSubscriberWhenSubscriberDoesNotExist() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "Premium", null, null, "ACTIVE");
+
+		when(subscriberRepository.findById("1")).thenReturn(null);
+
+		subscriberController.deleteSubscriber(subscriber);
+
+		verify(subscriberView).showError("No existing subscriber with id 1", subscriber);
+	}
 }
