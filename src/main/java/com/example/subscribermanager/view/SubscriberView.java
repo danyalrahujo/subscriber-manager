@@ -13,4 +13,6 @@ public interface SubscriberView {
 	void subscriberAdded(Subscriber subscriber);
 
 	void subscriberRemoved(Subscriber subscriber);
+
+	void subscriberUpdated(Subscriber subscriber);
 }

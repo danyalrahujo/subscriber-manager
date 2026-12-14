@@ -67,4 +67,14 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 	public void delete(String id) {
 		subscriberCollection.deleteOne(Filters.eq("id", id));
 	}
+
+	@Override
+	public void update(Subscriber subscriber) {
+		subscriberCollection.replaceOne(Filters.eq("id", subscriber.getId()),
+				new Document().append("id", subscriber.getId()).append("name", subscriber.getName())
+						.append("email", subscriber.getEmail())
+						.append("subscriptionType", subscriber.getSubscriptionType())
+						.append("startDate", subscriber.getStartDate()).append("endDate", subscriber.getEndDate())
+						.append("status", subscriber.getStatus()));
+	}
 }

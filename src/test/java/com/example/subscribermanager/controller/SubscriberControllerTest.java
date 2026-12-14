@@ -87,6 +87,19 @@ public class SubscriberControllerTest {
 	}
 
 	@Test
+	public void testUpdateSubscriberWhenSubscriberExists() {
+		Subscriber subscriber = new Subscriber("1", "updatedName", "updated@example.com", "Premium", null, null,
+				"ACTIVE");
+
+		when(subscriberRepository.findById("1")).thenReturn(subscriber);
+
+		subscriberController.updateSubscriber(subscriber);
+
+		verify(subscriberRepository).update(subscriber);
+		verify(subscriberView).subscriberUpdated(subscriber);
+	}
+
+	@Test
 	public void testDeleteSubscriberWhenSubscriberDoesNotExist() {
 		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "Premium", null, null, "ACTIVE");
 

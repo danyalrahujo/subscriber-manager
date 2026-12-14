@@ -30,6 +30,18 @@ public class SubscriberController {
 		subscriberView.subscriberAdded(subscriber);
 	}
 
+	public void updateSubscriber(Subscriber subscriber) {
+		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
+
+		if (existingSubscriber == null) {
+			subscriberView.showError("No existing subscriber with id " + subscriber.getId(), subscriber);
+			return;
+		}
+
+		subscriberRepository.update(subscriber);
+		subscriberView.subscriberUpdated(subscriber);
+	}
+
 	public void deleteSubscriber(Subscriber subscriber) {
 		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
 
