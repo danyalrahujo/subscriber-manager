@@ -1,8 +1,9 @@
 package com.example.subscribermanager.controller;
 
 import static java.util.Arrays.asList;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 
@@ -108,5 +109,18 @@ public class SubscriberControllerTest {
 		subscriberController.deleteSubscriber(subscriber);
 
 		verify(subscriberView).showError("No existing subscriber with id 1", subscriber);
+	}
+
+	@Test
+	public void testUpdateSubscriberWhenSubscriberDoesNotExist() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "Premium", null, null, "ACTIVE");
+
+		when(subscriberRepository.findById("1")).thenReturn(null);
+
+		subscriberController.updateSubscriber(subscriber);
+
+		verify(subscriberView).showError("No existing subscriber with id 1", subscriber);
+
+		verify(subscriberRepository, never()).update(subscriber);
 	}
 }

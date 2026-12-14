@@ -1,19 +1,23 @@
 package com.example.subscribermanager.repository.mongo;
 
-import com.example.subscribermanager.model.Subscriber;
-
 import static org.assertj.core.api.Assertions.assertThat;
-import org.junit.Test;
 
 import java.net.InetSocketAddress;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
-import java.util.List;
+import org.junit.Test;
 
+import com.example.subscribermanager.model.Subscriber;
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
 import com.mongodb.client.MongoCollection;
@@ -21,8 +25,6 @@ import com.mongodb.client.MongoDatabase;
 
 import de.bwaldvogel.mongo.MongoServer;
 import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 public class SubscriberMongoRepositoryTest {
 
@@ -143,5 +145,70 @@ public class SubscriberMongoRepositoryTest {
 		return StreamSupport.stream(subscriberCollection.find().spliterator(), false)
 				.map(d -> new Subscriber("" + d.get("id"), "" + d.get("name"), null, null, null, null, null))
 				.collect(Collectors.toList());
+	}
+
+	@Test
+	public void testFindByIdWhenBothDatesArePresent() {
+		LocalDate startDate = LocalDate.of(2026, 1, 1);
+		LocalDate endDate = LocalDate.of(2026, 12, 31);
+
+		Date start = Date.from(startDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+		Date end = Date.from(endDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+		subscriberCollection.insertOne(new Document().append("id", "1").append("name", "test1")
+				.append("startDate", start).append("endDate", end));
+
+		Subscriber subscriber = subscriberRepository.findById("1");
+
+		assertThat(subscriber).isNotNull();
+		assertThat(subscriber.getStartDate()).isEqualTo(startDate);
+		assertThat(subscriber.getEndDate()).isEqualTo(endDate);
+	}
+
+	@Test
+	public void testFindByIdWhenEndDateIsNull() {
+		LocalDate startDate = LocalDate.of(2026, 1, 1);
+
+		Date start = Date.from(startDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+		subscriberCollection
+				.insertOne(new Document().append("id", "1").append("name", "test1").append("startDate", start));
+
+		Subscriber subscriber = subscriberRepository.findById("1");
+
+		assertThat(subscriber).isNotNull();
+		assertThat(subscriber.getStartDate()).isEqualTo(startDate);
+		assertThat(subscriber.getEndDate()).isNull();
+	}
+
+	@Test
+	public void testFindByIdWhenStartDateIsNull() {
+		LocalDate endDate = LocalDate.of(2026, 12, 31);
+
+		Date end = Date.from(endDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+		subscriberCollection.insertOne(new Document().append("id", "1").append("name", "test1").append("endDate", end));
+
+		Subscriber subscriber = subscriberRepository.findById("1");
+
+		assertThat(subscriber).isNotNull();
+		assertThat(subscriber.getStartDate()).isNull();
+		assertThat(subscriber.getEndDate()).isEqualTo(endDate);
+	}
+
+	@Test
+	public void testUpdateSubscriberWhenSubscriberDoesNotExist() {
+		Subscriber subscriber = new Subscriber("1", "test1", "test1@example.com", "Premium", null, null, "ACTIVE");
+
+		subscriberRepository.update(subscriber);
+
+		assertThat(subscriberCollection.countDocuments()).isZero();
+	}
+
+	@Test
+	public void testDeleteSubscriberWhenSubscriberDoesNotExist() {
+		subscriberRepository.delete("1");
+
+		assertThat(subscriberCollection.countDocuments()).isZero();
 	}
 }
