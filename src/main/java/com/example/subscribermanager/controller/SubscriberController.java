@@ -15,9 +15,19 @@ public class SubscriberController {
 	}
 
 	public void allSubscribers() {
+		subscriberView.showAllSubscribers(subscriberRepository.findAll());
 	}
 
 	public void newSubscriber(Subscriber subscriber) {
+		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
+
+		if (existingSubscriber != null) {
+			subscriberView.showError("Already existing subscriber with id " + subscriber.getId(), existingSubscriber);
+			return;
+		}
+
+		subscriberRepository.save(subscriber);
+		subscriberView.subscriberAdded(subscriber);
 	}
 
 	public void deleteSubscriber(Subscriber subscriber) {
