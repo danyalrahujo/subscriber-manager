@@ -112,6 +112,25 @@ public class SubscriberMongoRepositoryTest {
 	}
 
 	@Test
+	public void testUpdateSubscriber() {
+		addTestSubscriberToDatabase("1", "test1");
+
+		Subscriber subscriber = new Subscriber("1", "updatedName", "updated@example.com", "Premium", null, null,
+				"ACTIVE");
+
+		subscriberRepository.update(subscriber);
+
+		Document document = subscriberCollection.find(new Document("id", "1")).first();
+
+		assertThat(document).isNotNull();
+		assertThat(document.getString("id")).isEqualTo("1");
+		assertThat(document.getString("name")).isEqualTo("updatedName");
+		assertThat(document.getString("email")).isEqualTo("updated@example.com");
+		assertThat(document.getString("subscriptionType")).isEqualTo("Premium");
+		assertThat(document.getString("status")).isEqualTo("ACTIVE");
+	}
+
+	@Test
 	public void testDelete() {
 		addTestSubscriberToDatabase("1", "test1");
 

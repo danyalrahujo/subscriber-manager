@@ -13,4 +13,6 @@ public interface SubscriberRepository {
 	void save(Subscriber subscriber);
 
 	void delete(String id);
+	
+	void update(Subscriber subscriber);
 }
