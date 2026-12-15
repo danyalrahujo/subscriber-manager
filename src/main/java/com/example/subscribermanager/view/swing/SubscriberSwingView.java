@@ -342,8 +342,7 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void showAllSubscribers(List<Subscriber> subscribers) {
-		// TODO Auto-generated method stub
-
+		subscribers.forEach(listSubscribersModel::addElement);
 	}
 
 	@Override

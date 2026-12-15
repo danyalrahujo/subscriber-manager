@@ -1,6 +1,9 @@
 package com.example.subscribermanager.view.swing;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.time.LocalDate;
+import java.util.Arrays;
 
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
@@ -169,5 +172,18 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Update Selected")).requireDisabled();
 		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
 		window.button(JButtonMatcher.withText("Cancel")).requireDisabled();
+	}
+
+	@Test
+	public void testShowAllSubscribersShouldAddSubscriberDescriptionsToTheList() {
+		Subscriber subscriber1 = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		Subscriber subscriber2 = new Subscriber("2", "test2", "test2@example.com", "yearly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
+
+		GuiActionRunner.execute(() -> subscriberSwingView.showAllSubscribers(Arrays.asList(subscriber1, subscriber2)));
+
+		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber1.toString(),
+				subscriber2.toString());
 	}
 }
