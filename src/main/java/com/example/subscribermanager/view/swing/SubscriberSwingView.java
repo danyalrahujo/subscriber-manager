@@ -347,8 +347,7 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void showError(String message, Subscriber subscriber) {
-		// TODO Auto-generated method stub
-
+		lblErrorMessage.setText(message + ": " + subscriber);
 	}
 
 	@Override
