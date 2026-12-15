@@ -1,6 +1,8 @@
 package com.example.subscribermanager.repository.mongo;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.bson.Document;
 
@@ -8,10 +10,6 @@ import com.example.subscribermanager.model.Subscriber;
 import com.example.subscribermanager.repository.SubscriberRepository;
 import com.mongodb.MongoClient;
 import com.mongodb.client.MongoCollection;
-import java.util.Collections;
-import java.time.LocalDate;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 import com.mongodb.client.model.Filters;
 
 public class SubscriberMongoRepository implements SubscriberRepository {
