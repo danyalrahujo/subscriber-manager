@@ -122,4 +122,27 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		updateButton.requireDisabled();
 		cancelButton.requireDisabled();
 	}
+
+	@Test
+	public void testSelectingSubscriberShouldPopulateFieldsAndDisableIdAndAddButton() {
+		GuiActionRunner.execute(() -> subscriberSwingView.getListSubscribersModel()
+				.addElement(new Subscriber("1", "test", "test@example.com", "monthly", LocalDate.parse("2026-12-15"),
+						LocalDate.parse("2027-12-15"), "active")));
+
+		window.list("subscriberList").selectItem(0);
+
+		window.textBox("idTextBox").requireText("1");
+		window.textBox("nameTextBox").requireText("test");
+		window.textBox("emailTextBox").requireText("test@example.com");
+		window.textBox("subscriptionTypeTextBox").requireText("monthly");
+		window.textBox("startDateTextBox").requireText("2026-12-15");
+		window.textBox("endDateTextBox").requireText("2027-12-15");
+		window.textBox("statusTextBox").requireText("active");
+
+		window.textBox("idTextBox").requireDisabled();
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.button(JButtonMatcher.withText("Update Selected")).requireEnabled();
+		window.button(JButtonMatcher.withText("Delete Selected")).requireEnabled();
+		window.button(JButtonMatcher.withText("Cancel")).requireEnabled();
+	}
 }
