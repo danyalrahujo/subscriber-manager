@@ -196,4 +196,18 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.label("errorMessageLabel").requireText("error message: " + subscriber);
 	}
+
+	@Test
+	public void testSubscriberAddedShouldAddSubscriberToTheListAndResetErrorLabel() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+
+		GuiActionRunner.execute(() -> {
+			subscriberSwingView.showError("error message", subscriber);
+			subscriberSwingView.subscriberAdded(subscriber);
+		});
+
+		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
 }

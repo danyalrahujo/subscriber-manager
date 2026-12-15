@@ -352,8 +352,8 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void subscriberAdded(Subscriber subscriber) {
-		// TODO Auto-generated method stub
-
+		listSubscribersModel.addElement(subscriber);
+		lblErrorMessage.setText(" ");
 	}
 
 	@Override
