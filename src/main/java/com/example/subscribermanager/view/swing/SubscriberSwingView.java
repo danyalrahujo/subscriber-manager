@@ -320,6 +320,24 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 				txtId.setEnabled(true);
 			}
 		});
+
+		btnCancel.addActionListener(e -> {
+			txtId.setText("");
+			txtName.setText("");
+			txtEmail.setText("");
+			txtSubscriptionType.setText("");
+			txtStartDate.setText("");
+			txtEndDate.setText("");
+			txtStatus.setText("");
+
+			listSubscribers.clearSelection();
+
+			txtId.setEnabled(true);
+			btnAdd.setEnabled(false);
+			btnUpdateSelected.setEnabled(false);
+			btnDeleteSelected.setEnabled(false);
+			btnCancel.setEnabled(false);
+		});
 	}
 
 	@Override

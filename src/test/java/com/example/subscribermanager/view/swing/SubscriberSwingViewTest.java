@@ -145,4 +145,29 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Delete Selected")).requireEnabled();
 		window.button(JButtonMatcher.withText("Cancel")).requireEnabled();
 	}
+
+	@Test
+	public void testCancelButtonShouldClearFieldsAndSelection() {
+		GuiActionRunner.execute(() -> subscriberSwingView.getListSubscribersModel()
+				.addElement(new Subscriber("1", "test", "test@example.com", "monthly", LocalDate.parse("2026-12-15"),
+						LocalDate.parse("2027-12-15"), "active")));
+
+		window.list("subscriberList").selectItem(0);
+		window.button(JButtonMatcher.withText("Cancel")).click();
+
+		window.textBox("idTextBox").requireText("");
+		window.textBox("nameTextBox").requireText("");
+		window.textBox("emailTextBox").requireText("");
+		window.textBox("subscriptionTypeTextBox").requireText("");
+		window.textBox("startDateTextBox").requireText("");
+		window.textBox("endDateTextBox").requireText("");
+		window.textBox("statusTextBox").requireText("");
+
+		window.textBox("idTextBox").requireEnabled();
+		window.list("subscriberList").requireNoSelection();
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.button(JButtonMatcher.withText("Update Selected")).requireDisabled();
+		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
+		window.button(JButtonMatcher.withText("Cancel")).requireDisabled();
+	}
 }
