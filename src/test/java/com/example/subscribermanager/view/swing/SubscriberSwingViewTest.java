@@ -317,4 +317,28 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		verify(subscriberController).updateSubscriber(new Subscriber("1", "updated", "updated@example.com", "yearly",
 				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive"));
 	}
+
+	@Test
+	public void testWhenSubscriberIsSelectedAddShouldStayDisabledAndUpdateShouldRequireNonBlankFields() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+
+		GuiActionRunner.execute(() -> subscriberSwingView.getListSubscribersModel().addElement(subscriber));
+
+		window.list("subscriberList").selectItem(0);
+		window.textBox("nameTextBox").setText("updated");
+
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.button(JButtonMatcher.withText("Update Selected")).requireEnabled();
+
+		window.textBox("nameTextBox").setText(" ");
+
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.button(JButtonMatcher.withText("Update Selected")).requireDisabled();
+
+		window.textBox("nameTextBox").setText("updated");
+
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.button(JButtonMatcher.withText("Update Selected")).requireEnabled();
+	}
 }

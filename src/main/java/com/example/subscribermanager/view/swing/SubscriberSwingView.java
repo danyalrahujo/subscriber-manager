@@ -270,24 +270,29 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 		DocumentListener btnAddEnabler = new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent e) {
-				updateAddButton();
+				updateButtons();
 			}
 
 			@Override
 			public void removeUpdate(DocumentEvent e) {
-				updateAddButton();
+				updateButtons();
 			}
 
 			@Override
 			public void changedUpdate(DocumentEvent e) {
-				updateAddButton();
+				updateButtons();
 			}
 
-			private void updateAddButton() {
-				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
+			private void updateButtons() {
+				boolean allFieldsNonBlank = !txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
 						&& !txtEmail.getText().trim().isEmpty() && !txtSubscriptionType.getText().trim().isEmpty()
 						&& !txtStartDate.getText().trim().isEmpty() && !txtEndDate.getText().trim().isEmpty()
-						&& !txtStatus.getText().trim().isEmpty());
+						&& !txtStatus.getText().trim().isEmpty();
+
+				boolean isSubscriberSelected = listSubscribers.getSelectedIndex() != -1;
+
+				btnAdd.setEnabled(allFieldsNonBlank && !isSubscriberSelected);
+				btnUpdateSelected.setEnabled(allFieldsNonBlank && isSubscriberSelected);
 			}
 		};
 
