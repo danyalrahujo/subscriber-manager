@@ -341,4 +341,37 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Add")).requireDisabled();
 		window.button(JButtonMatcher.withText("Update Selected")).requireEnabled();
 	}
+
+	@Test
+	public void testWhenEachFieldIsBlankThenAddButtonShouldBeDisabled() {
+		String[] fieldNames = { "idTextBox", "nameTextBox", "emailTextBox", "subscriptionTypeTextBox",
+				"startDateTextBox", "endDateTextBox", "statusTextBox" };
+		String[] values = { "1", "test", "test@example.com", "monthly", "2026-12-15", "2027-12-15", "active" };
+
+		for (int i = 0; i < fieldNames.length; i++) {
+			for (int j = 0; j < fieldNames.length; j++) {
+				window.textBox(fieldNames[j]).setText(values[j]);
+			}
+
+			window.textBox(fieldNames[i]).setText(" ");
+			window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		}
+	}
+
+	@Test
+	public void testSubscriberUpdatedWhenSubscriberNotFoundShouldLeaveListUnchangedAndResetErrorLabel() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		Subscriber nonExistentSubscriber = new Subscriber("2", "updated", "updated@example.com", "yearly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
+
+		GuiActionRunner.execute(() -> {
+			subscriberSwingView.getListSubscribersModel().addElement(subscriber);
+			subscriberSwingView.showError("error message", subscriber);
+			subscriberSwingView.subscriberUpdated(nonExistentSubscriber);
+		});
+
+		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
 }
