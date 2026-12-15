@@ -263,6 +263,7 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 		gbcLblErrorMessage.gridx = 0;
 		gbcLblErrorMessage.gridy = 10;
 		getContentPane().add(lblErrorMessage, gbcLblErrorMessage);
+
 		DocumentListener btnAddEnabler = new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent e) {
@@ -294,6 +295,13 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 		txtStartDate.getDocument().addDocumentListener(btnAddEnabler);
 		txtEndDate.getDocument().addDocumentListener(btnAddEnabler);
 		txtStatus.getDocument().addDocumentListener(btnAddEnabler);
+
+		listSubscribers.addListSelectionListener(e -> {
+			boolean isSubscriberSelected = listSubscribers.getSelectedIndex() != -1;
+			btnDeleteSelected.setEnabled(isSubscriberSelected);
+			btnUpdateSelected.setEnabled(isSubscriberSelected);
+			btnCancel.setEnabled(isSubscriberSelected);
+		});
 	}
 
 	@Override

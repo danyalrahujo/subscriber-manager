@@ -1,13 +1,18 @@
 package com.example.subscribermanager.view.swing;
 
-import org.assertj.swing.edt.GuiActionRunner;
-import org.assertj.swing.fixture.FrameFixture;
-import org.assertj.swing.junit.runner.GUITestRunner;
-import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import java.time.LocalDate;
+
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
+import org.assertj.swing.edt.GuiActionRunner;
+import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.fixture.JButtonFixture;
+import org.assertj.swing.junit.runner.GUITestRunner;
+import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import com.example.subscribermanager.model.Subscriber;
 
 @RunWith(GUITestRunner.class)
 public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
@@ -93,5 +98,28 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("endDateTextBox").setText("2027-12-15");
 		window.textBox("statusTextBox").setText("active");
 		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+	}
+
+	@Test
+	public void testDeleteUpdateAndCancelButtonsShouldBeEnabledOnlyWhenASubscriberIsSelected() {
+		GuiActionRunner.execute(() -> subscriberSwingView.getListSubscribersModel()
+				.addElement(new Subscriber("1", "test", "test@example.com", "monthly", LocalDate.parse("2026-12-15"),
+						LocalDate.parse("2027-12-15"), "active")));
+
+		window.list("subscriberList").selectItem(0);
+
+		JButtonFixture deleteButton = window.button(JButtonMatcher.withText("Delete Selected"));
+		JButtonFixture updateButton = window.button(JButtonMatcher.withText("Update Selected"));
+		JButtonFixture cancelButton = window.button(JButtonMatcher.withText("Cancel"));
+
+		deleteButton.requireEnabled();
+		updateButton.requireEnabled();
+		cancelButton.requireEnabled();
+
+		window.list("subscriberList").clearSelection();
+
+		deleteButton.requireDisabled();
+		updateButton.requireDisabled();
+		cancelButton.requireDisabled();
 	}
 }
