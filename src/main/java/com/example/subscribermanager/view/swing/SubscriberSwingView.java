@@ -280,10 +280,10 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 			}
 
 			private void updateAddButton() {
-				btnAdd.setEnabled(
-						!txtId.getText().isEmpty() && !txtName.getText().isEmpty() && !txtEmail.getText().isEmpty()
-								&& !txtSubscriptionType.getText().isEmpty() && !txtStartDate.getText().isEmpty()
-								&& !txtEndDate.getText().isEmpty() && !txtStatus.getText().isEmpty());
+				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty()
+						&& !txtEmail.getText().trim().isEmpty() && !txtSubscriptionType.getText().trim().isEmpty()
+						&& !txtStartDate.getText().trim().isEmpty() && !txtEndDate.getText().trim().isEmpty()
+						&& !txtStatus.getText().trim().isEmpty());
 			}
 		};
 
