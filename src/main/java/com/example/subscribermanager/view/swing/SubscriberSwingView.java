@@ -358,8 +358,8 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void subscriberRemoved(Subscriber subscriber) {
-		// TODO Auto-generated method stub
-
+		listSubscribersModel.removeElement(subscriber);
+		lblErrorMessage.setText(" ");
 	}
 
 	@Override

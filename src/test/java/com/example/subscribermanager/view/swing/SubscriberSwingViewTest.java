@@ -210,4 +210,23 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber.toString());
 		window.label("errorMessageLabel").requireText(" ");
 	}
+
+	@Test
+	public void testSubscriberRemovedShouldRemoveSubscriberFromTheListAndResetErrorLabel() {
+		Subscriber subscriber1 = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		Subscriber subscriber2 = new Subscriber("2", "test2", "test2@example.com", "yearly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
+
+		GuiActionRunner.execute(() -> {
+			subscriberSwingView.getListSubscribersModel().addElement(subscriber1);
+			subscriberSwingView.getListSubscribersModel().addElement(subscriber2);
+			subscriberSwingView.showError("error message", subscriber1);
+			subscriberSwingView.subscriberRemoved(new Subscriber("1", "test", "test@example.com", "monthly",
+					LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
+		});
+
+		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber2.toString());
+		window.label("errorMessageLabel").requireText(" ");
+	}
 }
