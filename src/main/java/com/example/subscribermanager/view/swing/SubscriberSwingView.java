@@ -348,6 +348,10 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 		btnDeleteSelected
 				.addActionListener(e -> subscriberController.deleteSubscriber(listSubscribers.getSelectedValue()));
+
+		btnUpdateSelected.addActionListener(e -> subscriberController.updateSubscriber(new Subscriber(txtId.getText(),
+				txtName.getText(), txtEmail.getText(), txtSubscriptionType.getText(),
+				LocalDate.parse(txtStartDate.getText()), LocalDate.parse(txtEndDate.getText()), txtStatus.getText())));
 	}
 
 	@Override
