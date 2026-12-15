@@ -1,0 +1,64 @@
+package com.example.subscribermanager.view.swing;
+
+import org.assertj.swing.edt.GuiActionRunner;
+import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.junit.runner.GUITestRunner;
+import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.assertj.swing.core.matcher.JButtonMatcher;
+import org.assertj.swing.core.matcher.JLabelMatcher;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+@RunWith(GUITestRunner.class)
+public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
+
+	private FrameFixture window;
+
+	private SubscriberSwingView subscriberSwingView;
+
+	@Override
+	protected void onSetUp() {
+		GuiActionRunner.execute(() -> {
+			subscriberSwingView = new SubscriberSwingView();
+			return subscriberSwingView;
+		});
+		window = new FrameFixture(robot(), subscriberSwingView);
+		window.show();
+	}
+
+	@Test
+	public void test() {
+		// just to check the setup works
+	}
+
+	@Test
+	public void testControlsInitialStates() {
+		window.label(JLabelMatcher.withText("id"));
+		window.textBox("idTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("name"));
+		window.textBox("nameTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("email"));
+		window.textBox("emailTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("subscriptionType"));
+		window.textBox("subscriptionTypeTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("startDate"));
+		window.textBox("startDateTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("endDate"));
+		window.textBox("endDateTextBox").requireEnabled();
+
+		window.label(JLabelMatcher.withText("status"));
+		window.textBox("statusTextBox").requireEnabled();
+
+		window.button(JButtonMatcher.withText("Add")).requireDisabled();
+		window.button(JButtonMatcher.withText("Cancel")).requireDisabled();
+		window.list("subscriberList");
+		window.button(JButtonMatcher.withText("Update Selected")).requireDisabled();
+		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
+		window.label("errorMessageLabel").requireText(" ");
+	}
+}
