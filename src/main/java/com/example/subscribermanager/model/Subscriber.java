@@ -2,8 +2,29 @@
 package com.example.subscribermanager.model;
 
 import java.time.LocalDate;
+import java.util.Objects;
 
 public class Subscriber {
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(email, endDate, id, name, startDate, status, subscriptionType);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Subscriber other = (Subscriber) obj;
+		return Objects.equals(email, other.email) && Objects.equals(endDate, other.endDate)
+				&& Objects.equals(id, other.id) && Objects.equals(name, other.name)
+				&& Objects.equals(startDate, other.startDate) && Objects.equals(status, other.status)
+				&& Objects.equals(subscriptionType, other.subscriptionType);
+	}
 
 	private String id;
 	private String name;
@@ -43,6 +64,12 @@ public class Subscriber {
 
 	public void setName(String name) {
 		this.name = name;
+	}
+
+	@Override
+	public String toString() {
+		return "Subscriber [id=" + id + ", name=" + name + ", email=" + email + ", subscriptionType=" + subscriptionType
+				+ ", startDate=" + startDate + ", endDate=" + endDate + ", status=" + status + "]";
 	}
 
 	public String getEmail() {
