@@ -61,4 +61,16 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Delete Selected")).requireDisabled();
 		window.label("errorMessageLabel").requireText(" ");
 	}
+
+	@Test
+	public void testWhenAllFieldsAreNonEmptyThenAddButtonShouldBeEnabled() {
+		window.textBox("idTextBox").setText("1");
+		window.textBox("nameTextBox").setText("test");
+		window.textBox("emailTextBox").setText("test@example.com");
+		window.textBox("subscriptionTypeTextBox").setText("monthly");
+		window.textBox("startDateTextBox").setText("2026-12-15");
+		window.textBox("endDateTextBox").setText("2027-12-15");
+		window.textBox("statusTextBox").setText("active");
+		window.button(JButtonMatcher.withText("Add")).requireEnabled();
+	}
 }

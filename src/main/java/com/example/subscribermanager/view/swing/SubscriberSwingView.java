@@ -15,6 +15,8 @@ import javax.swing.JList;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 import com.example.subscribermanager.controller.SubscriberController;
 import com.example.subscribermanager.model.Subscriber;
@@ -261,6 +263,37 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 		gbcLblErrorMessage.gridx = 0;
 		gbcLblErrorMessage.gridy = 10;
 		getContentPane().add(lblErrorMessage, gbcLblErrorMessage);
+		DocumentListener btnAddEnabler = new DocumentListener() {
+			@Override
+			public void insertUpdate(DocumentEvent e) {
+				updateAddButton();
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent e) {
+				updateAddButton();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent e) {
+				updateAddButton();
+			}
+
+			private void updateAddButton() {
+				btnAdd.setEnabled(
+						!txtId.getText().isEmpty() && !txtName.getText().isEmpty() && !txtEmail.getText().isEmpty()
+								&& !txtSubscriptionType.getText().isEmpty() && !txtStartDate.getText().isEmpty()
+								&& !txtEndDate.getText().isEmpty() && !txtStatus.getText().isEmpty());
+			}
+		};
+
+		txtId.getDocument().addDocumentListener(btnAddEnabler);
+		txtName.getDocument().addDocumentListener(btnAddEnabler);
+		txtEmail.getDocument().addDocumentListener(btnAddEnabler);
+		txtSubscriptionType.getDocument().addDocumentListener(btnAddEnabler);
+		txtStartDate.getDocument().addDocumentListener(btnAddEnabler);
+		txtEndDate.getDocument().addDocumentListener(btnAddEnabler);
+		txtStatus.getDocument().addDocumentListener(btnAddEnabler);
 	}
 
 	@Override
