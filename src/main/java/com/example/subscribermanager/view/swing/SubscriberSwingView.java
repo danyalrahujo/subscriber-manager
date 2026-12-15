@@ -6,6 +6,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
+import java.time.LocalDate;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -43,12 +44,14 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	private JList<Subscriber> listSubscribers;
 	private DefaultListModel<Subscriber> listSubscribersModel;
+	private transient SubscriberController subscriberController;
 
 	DefaultListModel<Subscriber> getListSubscribersModel() {
 		return listSubscribersModel;
 	}
 
 	public void setSubscriberController(SubscriberController subscriberController) {
+		this.subscriberController = subscriberController;
 	}
 
 	public static void main(String[] args) {
@@ -338,6 +341,10 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 			btnDeleteSelected.setEnabled(false);
 			btnCancel.setEnabled(false);
 		});
+
+		btnAdd.addActionListener(e -> subscriberController.newSubscriber(new Subscriber(txtId.getText(),
+				txtName.getText(), txtEmail.getText(), txtSubscriptionType.getText(),
+				LocalDate.parse(txtStartDate.getText()), LocalDate.parse(txtEndDate.getText()), txtStatus.getText())));
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package com.example.subscribermanager.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -14,7 +15,10 @@ import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
+import com.example.subscribermanager.controller.SubscriberController;
 import com.example.subscribermanager.model.Subscriber;
 
 @RunWith(GUITestRunner.class)
@@ -24,14 +28,28 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	private SubscriberSwingView subscriberSwingView;
 
+	@Mock
+	private SubscriberController subscriberController;
+
+	private AutoCloseable closeable;
+
 	@Override
 	protected void onSetUp() {
+		closeable = MockitoAnnotations.openMocks(this);
 		GuiActionRunner.execute(() -> {
 			subscriberSwingView = new SubscriberSwingView();
 			return subscriberSwingView;
+
 		});
+		GuiActionRunner.execute(() -> subscriberSwingView.setSubscriberController(subscriberController));
+
 		window = new FrameFixture(robot(), subscriberSwingView);
 		window.show();
+	}
+
+	@Override
+	protected void onTearDown() throws Exception {
+		closeable.close();
 	}
 
 	@Test
@@ -249,5 +267,21 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		assertThat(window.list("subscriberList").contents()).containsExactly(updatedSubscriber.toString(),
 				subscriber2.toString());
 		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	public void testAddButtonShouldDelegateToSubscriberControllerNewSubscriber() {
+		window.textBox("idTextBox").setText("1");
+		window.textBox("nameTextBox").setText("test");
+		window.textBox("emailTextBox").setText("test@example.com");
+		window.textBox("subscriptionTypeTextBox").setText("monthly");
+		window.textBox("startDateTextBox").setText("2026-12-15");
+		window.textBox("endDateTextBox").setText("2027-12-15");
+		window.textBox("statusTextBox").setText("active");
+
+		window.button(JButtonMatcher.withText("Add")).click();
+
+		verify(subscriberController).newSubscriber(new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
 	}
 }
