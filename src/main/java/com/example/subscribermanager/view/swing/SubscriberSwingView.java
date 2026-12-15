@@ -364,7 +364,12 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void subscriberUpdated(Subscriber subscriber) {
-		// TODO Auto-generated method stub
-
+		for (int i = 0; i < listSubscribersModel.size(); i++) {
+			if (listSubscribersModel.getElementAt(i).getId().equals(subscriber.getId())) {
+				listSubscribersModel.setElementAt(subscriber, i);
+				break;
+			}
+		}
+		lblErrorMessage.setText(" ");
 	}
 }
