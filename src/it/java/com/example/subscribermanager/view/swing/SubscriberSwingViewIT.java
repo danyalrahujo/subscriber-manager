@@ -1,16 +1,21 @@
 package com.example.subscribermanager.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.swing.timing.Pause.pause;
+import static org.assertj.swing.timing.Timeout.timeout;
+import static org.awaitility.Awaitility.await;
 
 import java.net.InetSocketAddress;
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 
 import org.assertj.swing.annotation.GUITest;
+import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
 import org.assertj.swing.fixture.FrameFixture;
-import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.assertj.swing.timing.Condition;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -99,8 +104,10 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 		window.textBox("endDateTextBox").setText("2027-12-15");
 		window.textBox("statusTextBox").setText("active");
 		window.button(JButtonMatcher.withText("Add")).click();
-		assertThat(window.list().contents()).containsExactly(new Subscriber("1", "test", "test@example.com", "monthly",
-				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active").toString());
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list().contents())
+						.containsExactly(new Subscriber("1", "test", "test@example.com", "monthly",
+								LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active").toString()));
 	}
 
 	@Test
@@ -117,6 +124,13 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 		window.textBox("endDateTextBox").setText("2027-12-15");
 		window.textBox("statusTextBox").setText("active");
 		window.button(JButtonMatcher.withText("Add")).click();
+		pause(new Condition("Error label to contain text") {
+			@Override
+			public boolean test() {
+				return ("Already existing subscriber with id 1: " + existingSubscriber)
+						.equals(window.label("errorMessageLabel").target().getText());
+			}
+		}, timeout(5000));
 		assertThat(window.list().contents()).isEmpty();
 		window.label("errorMessageLabel").requireText("Already existing subscriber with id 1: " + existingSubscriber);
 	}
@@ -134,8 +148,10 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 		window.textBox("subscriptionTypeTextBox").setText("yearly");
 		window.textBox("statusTextBox").setText("inactive");
 		window.button(JButtonMatcher.withText("Update Selected")).click();
-		assertThat(window.list().contents()).containsExactly(new Subscriber("1", "updated", "updated@example.com",
-				"yearly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive").toString());
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list().contents())
+						.containsExactly(new Subscriber("1", "updated", "updated@example.com", "yearly",
+								LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive").toString()));
 	}
 
 	@Test
@@ -148,7 +164,7 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 
 		window.list().selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		assertThat(window.list().contents()).isEmpty();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list().contents()).isEmpty());
 	}
 
 	@Test
@@ -159,6 +175,13 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> subscriberSwingView.getListSubscribersModel().addElement(subscriber));
 		window.list().selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		pause(new Condition("Error label to contain text") {
+			@Override
+			public boolean test() {
+				return ("No existing subscriber with id 1: " + subscriber)
+						.equals(window.label("errorMessageLabel").target().getText());
+			}
+		}, timeout(5000));
 		assertThat(window.list().contents()).containsExactly(subscriber.toString());
 		window.label("errorMessageLabel").requireText("No existing subscriber with id 1: " + subscriber);
 	}
