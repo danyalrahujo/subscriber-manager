@@ -100,4 +100,38 @@ public class SubscriberControllerRaceConditionTest {
 		verify(subscriberView, times(1)).subscriberRemoved(subscriber);
 		verify(subscriberView, times(9)).showError("No existing subscriber with id 1", subscriber);
 	}
+
+	@Test
+	public void testConcurrentUpdateSubscriberWithSameIdShouldLeaveOneUpdatedSubscriber() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		Subscriber updatedSubscriber = new Subscriber("1", "updated", "updated@example.com", "yearly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
+		List<Subscriber> subscribers = new ArrayList<>();
+		subscribers.add(subscriber);
+
+		when(subscriberRepository.findById("1"))
+				.thenAnswer(invocation -> subscribers.isEmpty() ? null : subscribers.get(0));
+		doAnswer(invocation -> {
+			Subscriber toUpdate = invocation.getArgument(0);
+			for (int i = 0; i < subscribers.size(); i++) {
+				if (subscribers.get(i).getId().equals(toUpdate.getId())) {
+					subscribers.set(i, toUpdate);
+				}
+			}
+			return null;
+		}).when(subscriberRepository).update(any(Subscriber.class));
+
+		List<Thread> threads = new ArrayList<>();
+		for (int i = 0; i < 10; i++) {
+			Thread thread = new Thread(() -> subscriberController.updateSubscriber(updatedSubscriber));
+			threads.add(thread);
+			thread.start();
+		}
+
+		await().atMost(5, TimeUnit.SECONDS).until(() -> threads.stream().noneMatch(Thread::isAlive));
+
+		assertThat(subscribers).containsExactly(updatedSubscriber);
+		verify(subscriberView, times(10)).subscriberUpdated(updatedSubscriber);
+	}
 }

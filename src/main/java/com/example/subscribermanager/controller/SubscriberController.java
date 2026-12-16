@@ -30,7 +30,7 @@ public class SubscriberController {
 		subscriberView.subscriberAdded(subscriber);
 	}
 
-	public void updateSubscriber(Subscriber subscriber) {
+	public synchronized void updateSubscriber(Subscriber subscriber) {
 		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
 
 		if (existingSubscriber == null) {
