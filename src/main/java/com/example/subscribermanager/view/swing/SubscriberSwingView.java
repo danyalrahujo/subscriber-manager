@@ -362,7 +362,7 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void showAllSubscribers(List<Subscriber> subscribers) {
-		subscribers.forEach(listSubscribersModel::addElement);
+		SwingUtilities.invokeLater(() -> subscribers.forEach(listSubscribersModel::addElement));
 	}
 
 	@Override
@@ -380,18 +380,22 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void subscriberRemoved(Subscriber subscriber) {
-		listSubscribersModel.removeElement(subscriber);
-		lblErrorMessage.setText(" ");
+		SwingUtilities.invokeLater(() -> {
+			listSubscribersModel.removeElement(subscriber);
+			lblErrorMessage.setText(" ");
+		});
 	}
 
 	@Override
 	public void subscriberUpdated(Subscriber subscriber) {
-		for (int i = 0; i < listSubscribersModel.size(); i++) {
-			if (listSubscribersModel.getElementAt(i).getId().equals(subscriber.getId())) {
-				listSubscribersModel.setElementAt(subscriber, i);
-				break;
+		SwingUtilities.invokeLater(() -> {
+			for (int i = 0; i < listSubscribersModel.size(); i++) {
+				if (listSubscribersModel.getElementAt(i).getId().equals(subscriber.getId())) {
+					listSubscribersModel.setElementAt(subscriber, i);
+					break;
+				}
 			}
-		}
-		lblErrorMessage.setText(" ");
+			lblErrorMessage.setText(" ");
+		});
 	}
 }
