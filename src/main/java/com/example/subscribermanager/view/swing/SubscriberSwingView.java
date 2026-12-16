@@ -367,7 +367,7 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void showError(String message, Subscriber subscriber) {
-		lblErrorMessage.setText(message + ": " + subscriber);
+		SwingUtilities.invokeLater(() -> lblErrorMessage.setText(message + ": " + subscriber));
 	}
 
 	@Override
