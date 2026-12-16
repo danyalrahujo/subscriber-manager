@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
@@ -69,5 +71,33 @@ public class SubscriberControllerRaceConditionTest {
 		await().atMost(5, TimeUnit.SECONDS).until(() -> threads.stream().noneMatch(Thread::isAlive));
 
 		assertThat(subscribers).containsExactly(subscriber);
+	}
+
+	@Test
+	public void testConcurrentDeleteSubscriberWithSameIdShouldDeleteOnlyOnce() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		List<Subscriber> subscribers = new ArrayList<>();
+		subscribers.add(subscriber);
+
+		when(subscriberRepository.findById("1"))
+				.thenAnswer(invocation -> subscribers.isEmpty() ? null : subscribers.get(0));
+		doAnswer(invocation -> {
+			subscribers.removeIf(s -> s.getId().equals(invocation.getArgument(0)));
+			return null;
+		}).when(subscriberRepository).delete("1");
+
+		List<Thread> threads = new ArrayList<>();
+		for (int i = 0; i < 10; i++) {
+			Thread thread = new Thread(() -> subscriberController.deleteSubscriber(subscriber));
+			threads.add(thread);
+			thread.start();
+		}
+
+		await().atMost(5, TimeUnit.SECONDS).until(() -> threads.stream().noneMatch(Thread::isAlive));
+
+		assertThat(subscribers).isEmpty();
+		verify(subscriberView, times(1)).subscriberRemoved(subscriber);
+		verify(subscriberView, times(9)).showError("No existing subscriber with id 1", subscriber);
 	}
 }

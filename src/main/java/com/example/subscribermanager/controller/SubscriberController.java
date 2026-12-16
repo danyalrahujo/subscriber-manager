@@ -42,7 +42,7 @@ public class SubscriberController {
 		subscriberView.subscriberUpdated(subscriber);
 	}
 
-	public void deleteSubscriber(Subscriber subscriber) {
+	public synchronized void deleteSubscriber(Subscriber subscriber) {
 		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
 
 		if (existingSubscriber == null) {
