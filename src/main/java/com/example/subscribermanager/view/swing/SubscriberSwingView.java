@@ -5,8 +5,8 @@ import java.awt.EventQueue;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.util.List;
 import java.time.LocalDate;
+import java.util.List;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -16,6 +16,7 @@ import javax.swing.JList;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -371,8 +372,10 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	@Override
 	public void subscriberAdded(Subscriber subscriber) {
-		listSubscribersModel.addElement(subscriber);
-		lblErrorMessage.setText(" ");
+		SwingUtilities.invokeLater(() -> {
+			listSubscribersModel.addElement(subscriber);
+			lblErrorMessage.setText(" ");
+		});
 	}
 
 	@Override
