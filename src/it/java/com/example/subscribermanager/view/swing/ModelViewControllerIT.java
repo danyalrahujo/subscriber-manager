@@ -66,4 +66,15 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 		assertThat(subscriberRepository.findById("1")).isEqualTo(new Subscriber("1", "test", "test@example.com",
 				"monthly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
 	}
+
+	@Test
+	public void testDeleteSubscriber() {
+
+		subscriberRepository.save(new Subscriber("99", "existing", "existing@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
+		GuiActionRunner.execute(() -> subscriberController.allSubscribers());
+		window.list().selectItem(0);
+		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		assertThat(subscriberRepository.findById("99")).isNull();
+	}
 }
