@@ -97,4 +97,13 @@ public class SubscriberMongoRepositoryTestcontainersIT {
 
 		assertThat(subscriberRepository.findById("1")).isEqualTo(updatedSubscriber);
 	}
+
+	@Test
+	public void testDelete() {
+		addTestSubscriberToDatabase("1", "test1");
+
+		subscriberRepository.delete("1");
+
+		assertThat(subscriberRepository.findAll()).isEmpty();
+	}
 }
