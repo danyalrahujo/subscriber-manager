@@ -150,4 +150,16 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
 		assertThat(window.list().contents()).isEmpty();
 	}
+
+	@Test
+	@GUITest
+	public void testDeleteButtonError() {
+		Subscriber subscriber = new Subscriber("1", "non existent", "nonexistent@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		GuiActionRunner.execute(() -> subscriberSwingView.getListSubscribersModel().addElement(subscriber));
+		window.list().selectItem(0);
+		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		assertThat(window.list().contents()).containsExactly(subscriber.toString());
+		window.label("errorMessageLabel").requireText("No existing subscriber with id 1: " + subscriber);
+	}
 }
