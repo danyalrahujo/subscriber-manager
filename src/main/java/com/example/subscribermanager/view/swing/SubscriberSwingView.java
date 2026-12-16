@@ -5,8 +5,8 @@ import java.awt.EventQueue;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.util.List;
 import java.time.LocalDate;
+import java.util.List;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -16,6 +16,7 @@ import javax.swing.JList;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -347,48 +348,62 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 			btnCancel.setEnabled(false);
 		});
 
-		btnAdd.addActionListener(e -> subscriberController.newSubscriber(new Subscriber(txtId.getText(),
-				txtName.getText(), txtEmail.getText(), txtSubscriptionType.getText(),
-				LocalDate.parse(txtStartDate.getText()), LocalDate.parse(txtEndDate.getText()), txtStatus.getText())));
+		btnAdd.addActionListener(e -> {
+			Subscriber subscriber = new Subscriber(txtId.getText(), txtName.getText(), txtEmail.getText(),
+					txtSubscriptionType.getText(), LocalDate.parse(txtStartDate.getText()),
+					LocalDate.parse(txtEndDate.getText()), txtStatus.getText());
+			new Thread(() -> subscriberController.newSubscriber(subscriber)).start();
+		});
 
-		btnDeleteSelected
-				.addActionListener(e -> subscriberController.deleteSubscriber(listSubscribers.getSelectedValue()));
+		btnDeleteSelected.addActionListener(e -> {
+			Subscriber selectedSubscriber = listSubscribers.getSelectedValue();
+			new Thread(() -> subscriberController.deleteSubscriber(selectedSubscriber)).start();
+		});
 
-		btnUpdateSelected.addActionListener(e -> subscriberController.updateSubscriber(new Subscriber(txtId.getText(),
-				txtName.getText(), txtEmail.getText(), txtSubscriptionType.getText(),
-				LocalDate.parse(txtStartDate.getText()), LocalDate.parse(txtEndDate.getText()), txtStatus.getText())));
+		btnUpdateSelected.addActionListener(e -> {
+			Subscriber subscriber = new Subscriber(txtId.getText(), txtName.getText(), txtEmail.getText(),
+					txtSubscriptionType.getText(), LocalDate.parse(txtStartDate.getText()),
+					LocalDate.parse(txtEndDate.getText()), txtStatus.getText());
+			new Thread(() -> subscriberController.updateSubscriber(subscriber)).start();
+		});
 	}
 
 	@Override
 	public void showAllSubscribers(List<Subscriber> subscribers) {
-		subscribers.forEach(listSubscribersModel::addElement);
+		SwingUtilities.invokeLater(() -> subscribers.forEach(listSubscribersModel::addElement));
 	}
 
 	@Override
 	public void showError(String message, Subscriber subscriber) {
-		lblErrorMessage.setText(message + ": " + subscriber);
+		SwingUtilities.invokeLater(() -> lblErrorMessage.setText(message + ": " + subscriber));
 	}
 
 	@Override
 	public void subscriberAdded(Subscriber subscriber) {
-		listSubscribersModel.addElement(subscriber);
-		lblErrorMessage.setText(" ");
+		SwingUtilities.invokeLater(() -> {
+			listSubscribersModel.addElement(subscriber);
+			lblErrorMessage.setText(" ");
+		});
 	}
 
 	@Override
 	public void subscriberRemoved(Subscriber subscriber) {
-		listSubscribersModel.removeElement(subscriber);
-		lblErrorMessage.setText(" ");
+		SwingUtilities.invokeLater(() -> {
+			listSubscribersModel.removeElement(subscriber);
+			lblErrorMessage.setText(" ");
+		});
 	}
 
 	@Override
 	public void subscriberUpdated(Subscriber subscriber) {
-		for (int i = 0; i < listSubscribersModel.size(); i++) {
-			if (listSubscribersModel.getElementAt(i).getId().equals(subscriber.getId())) {
-				listSubscribersModel.setElementAt(subscriber, i);
-				break;
+		SwingUtilities.invokeLater(() -> {
+			for (int i = 0; i < listSubscribersModel.size(); i++) {
+				if (listSubscribersModel.getElementAt(i).getId().equals(subscriber.getId())) {
+					listSubscribersModel.setElementAt(subscriber, i);
+					break;
+				}
 			}
-		}
-		lblErrorMessage.setText(" ");
+			lblErrorMessage.setText(" ");
+		});
 	}
 }

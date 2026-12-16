@@ -18,7 +18,7 @@ public class SubscriberController {
 		subscriberView.showAllSubscribers(subscriberRepository.findAll());
 	}
 
-	public void newSubscriber(Subscriber subscriber) {
+	public synchronized void newSubscriber(Subscriber subscriber) {
 		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
 
 		if (existingSubscriber != null) {
@@ -30,7 +30,7 @@ public class SubscriberController {
 		subscriberView.subscriberAdded(subscriber);
 	}
 
-	public void updateSubscriber(Subscriber subscriber) {
+	public synchronized void updateSubscriber(Subscriber subscriber) {
 		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
 
 		if (existingSubscriber == null) {
@@ -42,7 +42,7 @@ public class SubscriberController {
 		subscriberView.subscriberUpdated(subscriber);
 	}
 
-	public void deleteSubscriber(Subscriber subscriber) {
+	public synchronized void deleteSubscriber(Subscriber subscriber) {
 		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
 
 		if (existingSubscriber == null) {

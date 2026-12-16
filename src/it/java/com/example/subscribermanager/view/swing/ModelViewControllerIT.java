@@ -1,8 +1,10 @@
 package com.example.subscribermanager.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.time.LocalDate;
+import java.util.concurrent.TimeUnit;
 
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.edt.GuiActionRunner;
@@ -63,8 +65,10 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 		window.textBox("endDateTextBox").setText("2027-12-15");
 		window.textBox("statusTextBox").setText("active");
 		window.button(JButtonMatcher.withText("Add")).click();
-		assertThat(subscriberRepository.findById("1")).isEqualTo(new Subscriber("1", "test", "test@example.com",
-				"monthly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(subscriberRepository.findById("1"))
+						.isEqualTo(new Subscriber("1", "test", "test@example.com", "monthly",
+								LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active")));
 	}
 
 	@Test
@@ -75,6 +79,7 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> subscriberController.allSubscribers());
 		window.list().selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
-		assertThat(subscriberRepository.findById("99")).isNull();
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(subscriberRepository.findById("99")).isNull());
 	}
 }

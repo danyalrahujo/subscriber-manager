@@ -2,6 +2,7 @@ package com.example.subscribermanager.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.timeout;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -23,6 +24,7 @@ import com.example.subscribermanager.model.Subscriber;
 
 @RunWith(GUITestRunner.class)
 public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
+	private static final int TIMEOUT = 5000;
 
 	private FrameFixture window;
 
@@ -199,8 +201,7 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		Subscriber subscriber2 = new Subscriber("2", "test2", "test2@example.com", "yearly",
 				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
 
-		GuiActionRunner.execute(() -> subscriberSwingView.showAllSubscribers(Arrays.asList(subscriber1, subscriber2)));
-
+		subscriberSwingView.showAllSubscribers(Arrays.asList(subscriber1, subscriber2));
 		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber1.toString(),
 				subscriber2.toString());
 	}
@@ -210,7 +211,7 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
 				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
 
-		GuiActionRunner.execute(() -> subscriberSwingView.showError("error message", subscriber));
+		subscriberSwingView.showError("error message", subscriber);
 
 		window.label("errorMessageLabel").requireText("error message: " + subscriber);
 	}
@@ -220,10 +221,8 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
 				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
 
-		GuiActionRunner.execute(() -> {
-			subscriberSwingView.showError("error message", subscriber);
-			subscriberSwingView.subscriberAdded(subscriber);
-		});
+		GuiActionRunner.execute(() -> subscriberSwingView.showError("error message", subscriber));
+		subscriberSwingView.subscriberAdded(subscriber);
 
 		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber.toString());
 		window.label("errorMessageLabel").requireText(" ");
@@ -239,10 +238,10 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> {
 			subscriberSwingView.getListSubscribersModel().addElement(subscriber1);
 			subscriberSwingView.getListSubscribersModel().addElement(subscriber2);
-			subscriberSwingView.showError("error message", subscriber1);
-			subscriberSwingView.subscriberRemoved(new Subscriber("1", "test", "test@example.com", "monthly",
-					LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
 		});
+		subscriberSwingView.showError("error message", subscriber1);
+		subscriberSwingView.subscriberRemoved(new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
 
 		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber2.toString());
 		window.label("errorMessageLabel").requireText(" ");
@@ -260,9 +259,9 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		GuiActionRunner.execute(() -> {
 			subscriberSwingView.getListSubscribersModel().addElement(subscriber1);
 			subscriberSwingView.getListSubscribersModel().addElement(subscriber2);
-			subscriberSwingView.showError("error message", subscriber1);
-			subscriberSwingView.subscriberUpdated(updatedSubscriber);
 		});
+		subscriberSwingView.showError("error message", subscriber1);
+		subscriberSwingView.subscriberUpdated(updatedSubscriber);
 
 		assertThat(window.list("subscriberList").contents()).containsExactly(updatedSubscriber.toString(),
 				subscriber2.toString());
@@ -281,8 +280,8 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add")).click();
 
-		verify(subscriberController).newSubscriber(new Subscriber("1", "test", "test@example.com", "monthly",
-				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
+		verify(subscriberController, timeout(TIMEOUT)).newSubscriber(new Subscriber("1", "test", "test@example.com",
+				"monthly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
 	}
 
 	@Test
@@ -295,7 +294,7 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.list("subscriberList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
 
-		verify(subscriberController).deleteSubscriber(subscriber);
+		verify(subscriberController, timeout(TIMEOUT)).deleteSubscriber(subscriber);
 	}
 
 	@Test
@@ -314,8 +313,9 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Update Selected")).click();
 
-		verify(subscriberController).updateSubscriber(new Subscriber("1", "updated", "updated@example.com", "yearly",
-				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive"));
+		verify(subscriberController, timeout(TIMEOUT))
+				.updateSubscriber(new Subscriber("1", "updated", "updated@example.com", "yearly",
+						LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive"));
 	}
 
 	@Test
@@ -365,11 +365,9 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		Subscriber nonExistentSubscriber = new Subscriber("2", "updated", "updated@example.com", "yearly",
 				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
 
-		GuiActionRunner.execute(() -> {
-			subscriberSwingView.getListSubscribersModel().addElement(subscriber);
-			subscriberSwingView.showError("error message", subscriber);
-			subscriberSwingView.subscriberUpdated(nonExistentSubscriber);
-		});
+		GuiActionRunner.execute(() -> subscriberSwingView.getListSubscribersModel().addElement(subscriber));
+		subscriberSwingView.showError("error message", subscriber);
+		subscriberSwingView.subscriberUpdated(nonExistentSubscriber);
 
 		assertThat(window.list("subscriberList").contents()).containsExactly(subscriber.toString());
 		window.label("errorMessageLabel").requireText(" ");
