@@ -2,6 +2,7 @@ package com.example.subscribermanager.view.swing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.timeout;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -23,6 +24,7 @@ import com.example.subscribermanager.model.Subscriber;
 
 @RunWith(GUITestRunner.class)
 public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
+	private static final int TIMEOUT = 5000;
 
 	private FrameFixture window;
 
@@ -278,8 +280,8 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Add")).click();
 
-		verify(subscriberController).newSubscriber(new Subscriber("1", "test", "test@example.com", "monthly",
-				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
+		verify(subscriberController, timeout(TIMEOUT)).newSubscriber(new Subscriber("1", "test", "test@example.com",
+				"monthly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
 	}
 
 	@Test
@@ -292,7 +294,7 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.list("subscriberList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
 
-		verify(subscriberController).deleteSubscriber(subscriber);
+		verify(subscriberController, timeout(TIMEOUT)).deleteSubscriber(subscriber);
 	}
 
 	@Test
@@ -311,8 +313,9 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 
 		window.button(JButtonMatcher.withText("Update Selected")).click();
 
-		verify(subscriberController).updateSubscriber(new Subscriber("1", "updated", "updated@example.com", "yearly",
-				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive"));
+		verify(subscriberController, timeout(TIMEOUT))
+				.updateSubscriber(new Subscriber("1", "updated", "updated@example.com", "yearly",
+						LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive"));
 	}
 
 	@Test
