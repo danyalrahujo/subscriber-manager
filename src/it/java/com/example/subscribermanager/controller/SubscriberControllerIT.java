@@ -59,4 +59,14 @@ public class SubscriberControllerIT {
 
 		verify(subscriberView).showAllSubscribers(asList(subscriber));
 	}
+
+	@Test
+	public void testNewSubscriber() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+
+		subscriberController.newSubscriber(subscriber);
+
+		verify(subscriberView).subscriberAdded(subscriber);
+	}
 }
