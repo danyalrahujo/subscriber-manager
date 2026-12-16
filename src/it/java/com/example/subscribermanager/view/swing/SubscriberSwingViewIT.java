@@ -137,4 +137,17 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 		assertThat(window.list().contents()).containsExactly(new Subscriber("1", "updated", "updated@example.com",
 				"yearly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive").toString());
 	}
+
+	@Test
+	@GUITest
+	public void testDeleteButtonSuccess() {
+
+		GuiActionRunner.execute(
+				() -> subscriberController.newSubscriber(new Subscriber("1", "toremove", "toremove@example.com",
+						"monthly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active")));
+
+		window.list().selectItem(0);
+		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		assertThat(window.list().contents()).isEmpty();
+	}
 }
