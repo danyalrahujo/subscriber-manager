@@ -66,4 +66,13 @@ public class SubscriberMongoRepositoryTestcontainersIT {
 	private Date toDate(LocalDate localDate) {
 		return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 	}
+
+	@Test
+	public void testFindById() {
+		addTestSubscriberToDatabase("1", "test1");
+		addTestSubscriberToDatabase("2", "test2");
+
+		assertThat(subscriberRepository.findById("2")).isEqualTo(new Subscriber("2", "test2", "test2@example.com",
+				"monthly", LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active"));
+	}
 }
