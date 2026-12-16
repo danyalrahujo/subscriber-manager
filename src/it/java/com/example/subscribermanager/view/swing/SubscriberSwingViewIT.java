@@ -102,4 +102,22 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 		assertThat(window.list().contents()).containsExactly(new Subscriber("1", "test", "test@example.com", "monthly",
 				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active").toString());
 	}
+
+	@Test
+	@GUITest
+	public void testAddButtonError() {
+		Subscriber existingSubscriber = new Subscriber("1", "existing", "existing@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		subscriberRepository.save(existingSubscriber);
+		window.textBox("idTextBox").setText("1");
+		window.textBox("nameTextBox").setText("test");
+		window.textBox("emailTextBox").setText("test@example.com");
+		window.textBox("subscriptionTypeTextBox").setText("monthly");
+		window.textBox("startDateTextBox").setText("2026-12-15");
+		window.textBox("endDateTextBox").setText("2027-12-15");
+		window.textBox("statusTextBox").setText("active");
+		window.button(JButtonMatcher.withText("Add")).click();
+		assertThat(window.list().contents()).isEmpty();
+		window.label("errorMessageLabel").requireText("Already existing subscriber with id 1: " + existingSubscriber);
+	}
 }
