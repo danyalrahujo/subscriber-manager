@@ -83,4 +83,15 @@ public class SubscriberControllerIT {
 
 		verify(subscriberView).subscriberUpdated(updatedSubscriber);
 	}
+
+	@Test
+	public void testDeleteSubscriber() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		subscriberRepository.save(subscriber);
+
+		subscriberController.deleteSubscriber(subscriber);
+
+		verify(subscriberView).subscriberRemoved(subscriber);
+	}
 }
