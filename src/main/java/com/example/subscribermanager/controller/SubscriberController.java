@@ -18,7 +18,7 @@ public class SubscriberController {
 		subscriberView.showAllSubscribers(subscriberRepository.findAll());
 	}
 
-	public void newSubscriber(Subscriber subscriber) {
+	public synchronized void newSubscriber(Subscriber subscriber) {
 		Subscriber existingSubscriber = subscriberRepository.findById(subscriber.getId());
 
 		if (existingSubscriber != null) {
