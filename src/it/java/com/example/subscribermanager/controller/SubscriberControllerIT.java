@@ -69,4 +69,18 @@ public class SubscriberControllerIT {
 
 		verify(subscriberView).subscriberAdded(subscriber);
 	}
+
+	@Test
+	public void testUpdateSubscriber() {
+		Subscriber subscriber = new Subscriber("1", "test", "test@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		subscriberRepository.save(subscriber);
+
+		Subscriber updatedSubscriber = new Subscriber("1", "updated", "updated@example.com", "yearly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
+
+		subscriberController.updateSubscriber(updatedSubscriber);
+
+		verify(subscriberView).subscriberUpdated(updatedSubscriber);
+	}
 }
