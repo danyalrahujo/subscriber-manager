@@ -85,4 +85,16 @@ public class SubscriberMongoRepositoryTestcontainersIT {
 
 		assertThat(subscriberRepository.findById("1")).isEqualTo(subscriber);
 	}
+
+	@Test
+	public void testUpdate() {
+		addTestSubscriberToDatabase("1", "test1");
+
+		Subscriber updatedSubscriber = new Subscriber("1", "updated", "updated@example.com", "yearly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "inactive");
+
+		subscriberRepository.update(updatedSubscriber);
+
+		assertThat(subscriberRepository.findById("1")).isEqualTo(updatedSubscriber);
+	}
 }
