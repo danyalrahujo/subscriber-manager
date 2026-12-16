@@ -1,0 +1,89 @@
+package com.example.subscribermanager.view.swing;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.InetSocketAddress;
+import java.time.LocalDate;
+
+import org.assertj.swing.annotation.GUITest;
+import org.assertj.swing.edt.GuiActionRunner;
+import org.assertj.swing.fixture.FrameFixture;
+import org.assertj.swing.junit.runner.GUITestRunner;
+import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import com.example.subscribermanager.controller.SubscriberController;
+import com.example.subscribermanager.model.Subscriber;
+import com.example.subscribermanager.repository.mongo.SubscriberMongoRepository;
+import com.mongodb.MongoClient;
+import com.mongodb.ServerAddress;
+
+import de.bwaldvogel.mongo.MongoServer;
+import de.bwaldvogel.mongo.backend.memory.MemoryBackend;
+
+@RunWith(GUITestRunner.class)
+public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
+	private static MongoServer server;
+	private static InetSocketAddress serverAddress;
+
+	private MongoClient mongoClient;
+
+	private FrameFixture window;
+	private SubscriberSwingView subscriberSwingView;
+	private SubscriberController subscriberController;
+	private SubscriberMongoRepository subscriberRepository;
+
+	@BeforeClass
+	public static void setupServer() {
+		server = new MongoServer(new MemoryBackend());
+
+		serverAddress = server.bind();
+	}
+
+	@AfterClass
+	public static void shutdownServer() {
+		server.shutdown();
+	}
+
+	@Override
+	protected void onSetUp() {
+		mongoClient = new MongoClient(new ServerAddress(serverAddress));
+		subscriberRepository = new SubscriberMongoRepository(mongoClient);
+
+		for (Subscriber subscriber : subscriberRepository.findAll()) {
+			subscriberRepository.delete(subscriber.getId());
+		}
+		GuiActionRunner.execute(() -> {
+			subscriberSwingView = new SubscriberSwingView();
+			subscriberController = new SubscriberController(subscriberSwingView, subscriberRepository);
+			subscriberSwingView.setSubscriberController(subscriberController);
+			return subscriberSwingView;
+		});
+		window = new FrameFixture(robot(), subscriberSwingView);
+		window.show();
+	}
+
+	@Override
+	protected void onTearDown() {
+		mongoClient.close();
+	}
+
+	@Test
+	@GUITest
+	public void testAllSubscribers() {
+
+		Subscriber subscriber1 = new Subscriber("1", "test1", "test1@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		Subscriber subscriber2 = new Subscriber("2", "test2", "test2@example.com", "monthly",
+				LocalDate.parse("2026-12-15"), LocalDate.parse("2027-12-15"), "active");
+		subscriberRepository.save(subscriber1);
+		subscriberRepository.save(subscriber2);
+
+		GuiActionRunner.execute(() -> subscriberController.allSubscribers());
+
+		assertThat(window.list().contents()).containsExactly(subscriber1.toString(), subscriber2.toString());
+	}
+}
