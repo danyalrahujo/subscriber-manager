@@ -55,19 +55,6 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 		this.subscriberController = subscriberController;
 	}
 
-	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					SubscriberSwingView frame = new SubscriberSwingView();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
-	}
-
 	public SubscriberSwingView() {
 		setTitle("Subscriber View");
 		setMinimumSize(new Dimension(900, 650));
