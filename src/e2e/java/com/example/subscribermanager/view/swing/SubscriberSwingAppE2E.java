@@ -102,4 +102,19 @@ public class SubscriberSwingAppE2E extends AssertJSwingJUnitTestCase {
 		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list().contents())
 				.anySatisfy(e -> assertThat(e).contains("10", "new subscriber")));
 	}
+
+	@Test
+	@GUITest
+	public void testAddButtonError() {
+		window.textBox("idTextBox").setText(SUBSCRIBER_FIXTURE_1_ID);
+		window.textBox("nameTextBox").setText("new one");
+		window.textBox("emailTextBox").setText("new.one@example.com");
+		window.textBox("subscriptionTypeTextBox").setText("monthly");
+		window.textBox("startDateTextBox").setText("2026-12-25");
+		window.textBox("endDateTextBox").setText("2027-12-25");
+		window.textBox("statusTextBox").setText("active");
+		window.button(JButtonMatcher.withText("Add")).click();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.label("errorMessageLabel").text())
+				.contains(SUBSCRIBER_FIXTURE_1_ID, SUBSCRIBER_FIXTURE_1_NAME));
+	}
 }
