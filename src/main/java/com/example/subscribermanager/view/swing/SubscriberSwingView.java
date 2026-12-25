@@ -1,7 +1,6 @@
 package com.example.subscribermanager.view.swing;
 
 import java.awt.Dimension;
-import java.awt.EventQueue;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
