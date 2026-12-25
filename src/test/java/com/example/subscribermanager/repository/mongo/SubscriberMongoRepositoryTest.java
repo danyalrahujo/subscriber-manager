@@ -51,6 +51,7 @@ public class SubscriberMongoRepositoryTest {
 		client = new MongoClient(new ServerAddress(serverAddress));
 		subscriberRepository = new SubscriberMongoRepository(client, SubscriberMongoRepository.DATABASE_NAME,
 				SubscriberMongoRepository.COLLECTION_NAME);
+		
 		MongoDatabase database = client.getDatabase(SubscriberMongoRepository.DATABASE_NAME);
 
 		database.drop();
