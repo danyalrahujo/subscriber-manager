@@ -22,6 +22,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.testcontainers.containers.MongoDBContainer;
+import org.assertj.swing.core.matcher.JButtonMatcher;
 
 import com.mongodb.MongoClient;
 
@@ -85,5 +86,20 @@ public class SubscriberSwingAppE2E extends AssertJSwingJUnitTestCase {
 
 	private Date toDate(LocalDate localDate) {
 		return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+	}
+
+	@Test
+	@GUITest
+	public void testAddButtonSuccess() {
+		window.textBox("idTextBox").setText("10");
+		window.textBox("nameTextBox").setText("new subscriber");
+		window.textBox("emailTextBox").setText("new.subscriber@example.com");
+		window.textBox("subscriptionTypeTextBox").setText("monthly");
+		window.textBox("startDateTextBox").setText("2026-12-25");
+		window.textBox("endDateTextBox").setText("2027-12-25");
+		window.textBox("statusTextBox").setText("active");
+		window.button(JButtonMatcher.withText("Add")).click();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list().contents())
+				.anySatisfy(e -> assertThat(e).contains("10", "new subscriber")));
 	}
 }
