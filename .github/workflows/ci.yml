@@ -17,7 +17,7 @@ jobs:
         distribution: 'temurin'
         cache: maven
     - name: Build with Maven
-      run: xvfb-run mvn clean verify -Pjacoco,mutation-testing -DrepoToken=$COVERALLS_REPO_TOKEN -DpullRequest=${{ github.event.pull_request.number }} coveralls:report sonar:sonar -Dsonar.organization=danyalrahujo -Dsonar.host.url=https://sonarcloud.io
+      run: xvfb-run mvn clean verify -Pjacoco,mutation-testing -DrepoToken=$COVERALLS_REPO_TOKEN -DpullRequest=${{ github.event.pull_request.number }} coveralls:report org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=danyalrahujo_subscriber-manager -Dsonar.organization=danyalrahujo -Dsonar.host.url=https://sonarcloud.io
       env:
         COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
