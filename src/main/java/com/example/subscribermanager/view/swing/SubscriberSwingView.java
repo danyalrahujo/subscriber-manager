@@ -22,6 +22,7 @@ import javax.swing.event.DocumentListener;
 import com.example.subscribermanager.controller.SubscriberController;
 import com.example.subscribermanager.model.Subscriber;
 import com.example.subscribermanager.view.SubscriberView;
+import javax.swing.WindowConstants;
 
 public class SubscriberSwingView extends JFrame implements SubscriberView {
 
@@ -57,7 +58,7 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 	public SubscriberSwingView() {
 		setTitle("Subscriber View");
 		setMinimumSize(new Dimension(900, 650));
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 900, 650);
 
 		GridBagLayout gridBagLayout = new GridBagLayout();
