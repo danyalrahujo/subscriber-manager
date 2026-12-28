@@ -21,6 +21,9 @@ import org.mockito.MockitoAnnotations;
 
 import com.example.subscribermanager.controller.SubscriberController;
 import com.example.subscribermanager.model.Subscriber;
+import javax.swing.JTextField;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.AbstractDocument;
 
 @RunWith(GUITestRunner.class)
 public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
@@ -100,6 +103,30 @@ public class SubscriberSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.textBox("endDateTextBox").setText("2027-12-15");
 		window.textBox("statusTextBox").setText("active");
 		window.button(JButtonMatcher.withText("Add")).requireEnabled();
+	}
+
+	@Test
+	public void testChangedUpdateShouldEnableAddButtonWhenAllFieldsAreNonEmpty() {
+		window.textBox("idTextBox").setText("1");
+		window.textBox("nameTextBox").setText("test");
+		window.textBox("emailTextBox").setText("test@example.com");
+		window.textBox("subscriptionTypeTextBox").setText("monthly");
+		window.textBox("startDateTextBox").setText("2026-12-15");
+		window.textBox("endDateTextBox").setText("2027-12-15");
+		window.textBox("statusTextBox").setText("active");
+		JButtonFixture addButton = window.button(JButtonMatcher.withText("Add"));
+		GuiActionRunner.execute(() -> addButton.target().setEnabled(false));
+		addButton.requireDisabled();
+		GuiActionRunner.execute(() -> {
+			JTextField idTextField = (JTextField) window.textBox("idTextBox").target();
+			AbstractDocument document = (AbstractDocument) idTextField.getDocument();
+			for (DocumentListener listener : document.getDocumentListeners()) {
+				if (listener.getClass().getName().startsWith(SubscriberSwingView.class.getName())) {
+					listener.changedUpdate(null);
+				}
+			}
+		});
+		addButton.requireEnabled();
 	}
 
 	@Test
