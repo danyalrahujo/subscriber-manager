@@ -45,7 +45,7 @@ public class SubscriberSwingApp implements Callable<Void> {
 				subscriberView.setVisible(true);
 				subscriberController.allSubscribers();
 			} catch (Exception e) {
-				e.printStackTrace();
+				throw new IllegalStateException("Failed to start Subscriber Manager", e);
 			}
 		});
 		return null;

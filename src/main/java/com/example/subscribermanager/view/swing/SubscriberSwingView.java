@@ -22,28 +22,29 @@ import javax.swing.event.DocumentListener;
 import com.example.subscribermanager.controller.SubscriberController;
 import com.example.subscribermanager.model.Subscriber;
 import com.example.subscribermanager.view.SubscriberView;
+import javax.swing.WindowConstants;
 
 public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	private static final long serialVersionUID = 1L;
 
-	private JTextField txtId;
-	private JTextField txtName;
-	private JTextField txtEmail;
-	private JTextField txtSubscriptionType;
-	private JTextField txtStartDate;
-	private JTextField txtEndDate;
-	private JTextField txtStatus;
+	private final JTextField txtId;
+	private final JTextField txtName;
+	private final JTextField txtEmail;
+	private final JTextField txtSubscriptionType;
+	private final JTextField txtStartDate;
+	private final JTextField txtEndDate;
+	private final JTextField txtStatus;
 
-	private JButton btnAdd;
-	private JButton btnCancel;
-	private JButton btnUpdateSelected;
-	private JButton btnDeleteSelected;
+	private final JButton btnAdd;
+	private final JButton btnCancel;
+	private final JButton btnUpdateSelected;
+	private final JButton btnDeleteSelected;
 
-	private JLabel lblErrorMessage;
+	private final JLabel lblErrorMessage;
 
-	private JList<Subscriber> listSubscribers;
-	private DefaultListModel<Subscriber> listSubscribersModel;
+	private final JList<Subscriber> listSubscribers;
+	private final DefaultListModel<Subscriber> listSubscribersModel;
 	private transient SubscriberController subscriberController;
 
 	DefaultListModel<Subscriber> getListSubscribersModel() {
@@ -57,7 +58,7 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 	public SubscriberSwingView() {
 		setTitle("Subscriber View");
 		setMinimumSize(new Dimension(900, 650));
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 900, 650);
 
 		GridBagLayout gridBagLayout = new GridBagLayout();
