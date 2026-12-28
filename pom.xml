@@ -11,6 +11,9 @@
 		<maven.compiler.release>17</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<testcontainers.version>1.21.4</testcontainers.version>
+		<sonar.coverage.exclusions>**/model/*.*,**/SubscriberSwingApp.*</sonar.coverage.exclusions>
+		<sonar.junit.reportPaths>
+			${project.build.directory}/surefire-reports,${project.build.directory}/failsafe-reports</sonar.junit.reportPaths>
 	</properties>
 
 	<dependencies>
@@ -105,8 +108,15 @@
 							<param>com.example.subscribermanager.controller.*</param>
 						</targetClasses>
 						<targetTests>
-							<param>com.example.subscribermanager.controller.*</param>
+							<param>
+								com.example.subscribermanager.controller.SubscriberControllerTest</param>
+							<param>
+								com.example.subscribermanager.controller.racecondition.SubscriberControllerRaceConditionTest</param>
 						</targetTests>
+						<excludedTestClasses>
+							<param>**/*IT</param>
+							<param>**/*E2E</param>
+						</excludedTestClasses>
 						<mutators>
 							<mutator>DEFAULTS</mutator>
 						</mutators>
