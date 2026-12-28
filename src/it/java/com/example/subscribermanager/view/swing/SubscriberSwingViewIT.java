@@ -57,7 +57,8 @@ public class SubscriberSwingViewIT extends AssertJSwingJUnitTestCase {
 	@Override
 	protected void onSetUp() {
 		mongoClient = new MongoClient(new ServerAddress(serverAddress));
-		subscriberRepository = new SubscriberMongoRepository(mongoClient);
+		subscriberRepository = new SubscriberMongoRepository(mongoClient, SubscriberMongoRepository.DATABASE_NAME,
+				SubscriberMongoRepository.COLLECTION_NAME);
 
 		for (Subscriber subscriber : subscriberRepository.findAll()) {
 			subscriberRepository.delete(subscriber.getId());

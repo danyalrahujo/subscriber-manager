@@ -34,7 +34,8 @@ public class SubscriberControllerIT {
 	public void setUp() {
 		closeable = MockitoAnnotations.openMocks(this);
 		client = new MongoClient(new ServerAddress("localhost", mongoPort));
-		subscriberRepository = new SubscriberMongoRepository(client);
+		subscriberRepository = new SubscriberMongoRepository(client, SubscriberMongoRepository.DATABASE_NAME,
+				SubscriberMongoRepository.COLLECTION_NAME);
 
 		for (Subscriber subscriber : subscriberRepository.findAll()) {
 			subscriberRepository.delete(subscriber.getId());

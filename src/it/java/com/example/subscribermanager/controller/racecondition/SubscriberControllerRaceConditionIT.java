@@ -49,7 +49,8 @@ public class SubscriberControllerRaceConditionIT {
 		database.drop();
 		MongoCollection<Document> subscriberCollection = database.getCollection("subscriber");
 		subscriberCollection.createIndex(Indexes.ascending("id"), new IndexOptions().unique(true));
-		subscriberRepository = new SubscriberMongoRepository(mongoClient);
+		subscriberRepository = new SubscriberMongoRepository(mongoClient, SubscriberMongoRepository.DATABASE_NAME,
+				SubscriberMongoRepository.COLLECTION_NAME);
 	}
 
 	@After

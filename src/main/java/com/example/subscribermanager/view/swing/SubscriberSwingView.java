@@ -1,7 +1,6 @@
 package com.example.subscribermanager.view.swing;
 
 import java.awt.Dimension;
-import java.awt.EventQueue;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -53,19 +52,6 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	public void setSubscriberController(SubscriberController subscriberController) {
 		this.subscriberController = subscriberController;
-	}
-
-	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					SubscriberSwingView frame = new SubscriberSwingView();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
 	}
 
 	public SubscriberSwingView() {

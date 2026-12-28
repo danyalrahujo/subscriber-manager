@@ -36,7 +36,8 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 	@Override
 	protected void onSetUp() {
 		mongoClient = new MongoClient(new ServerAddress(mongo.getHost(), mongo.getFirstMappedPort()));
-		subscriberRepository = new SubscriberMongoRepository(mongoClient);
+		subscriberRepository = new SubscriberMongoRepository(mongoClient, SubscriberMongoRepository.DATABASE_NAME,
+				SubscriberMongoRepository.COLLECTION_NAME);
 		for (Subscriber subscriber : subscriberRepository.findAll()) {
 			subscriberRepository.delete(subscriber.getId());
 		}
