@@ -8,11 +8,13 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import javax.swing.JFrame;
 
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.GenericTypeMatcher;
+import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.finder.WindowFinder;
 import org.assertj.swing.fixture.FrameFixture;
 import org.assertj.swing.junit.runner.GUITestRunner;
@@ -22,7 +24,6 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.testcontainers.containers.MongoDBContainer;
-import org.assertj.swing.core.matcher.JButtonMatcher;
 
 import com.mongodb.MongoClient;
 
@@ -116,5 +117,16 @@ public class SubscriberSwingAppE2E extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Add")).click();
 		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.label("errorMessageLabel").text())
 				.contains(SUBSCRIBER_FIXTURE_1_ID, SUBSCRIBER_FIXTURE_1_NAME));
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteButtonSuccess() {
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list().contents())
+				.anySatisfy(e -> assertThat(e).contains(SUBSCRIBER_FIXTURE_1_NAME)));
+		window.list().selectItem(Pattern.compile(".*" + SUBSCRIBER_FIXTURE_1_NAME + ".*"));
+		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
+				() -> assertThat(window.list().contents()).noneMatch(e -> e.contains(SUBSCRIBER_FIXTURE_1_NAME)));
 	}
 }
