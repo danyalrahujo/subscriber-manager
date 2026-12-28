@@ -292,8 +292,6 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 		txtEndDate.getDocument().addDocumentListener(btnAddEnabler);
 		txtStatus.getDocument().addDocumentListener(btnAddEnabler);
 
-		txtStatus.getDocument().addDocumentListener(btnAddEnabler);
-
 		listSubscribers.addListSelectionListener(e -> {
 			boolean isSubscriberSelected = listSubscribers.getSelectedIndex() != -1;
 			btnDeleteSelected.setEnabled(isSubscriberSelected);
