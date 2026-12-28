@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.bson.Document;
@@ -145,7 +144,7 @@ public class SubscriberMongoRepositoryTest {
 	private List<Subscriber> readAllSubscribersFromDatabase() {
 		return StreamSupport.stream(subscriberCollection.find().spliterator(), false)
 				.map(d -> new Subscriber("" + d.get("id"), "" + d.get("name"), null, null, null, null, null))
-				.collect(Collectors.toList());
+				.toList();
 	}
 
 	@Test

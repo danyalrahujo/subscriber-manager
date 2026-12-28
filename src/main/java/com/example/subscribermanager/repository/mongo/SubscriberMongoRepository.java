@@ -1,7 +1,7 @@
 package com.example.subscribermanager.repository.mongo;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
 import java.util.stream.StreamSupport;
 
 import org.bson.Document;
@@ -33,7 +33,7 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 	@Override
 	public List<Subscriber> findAll() {
 		return StreamSupport.stream(subscriberCollection.find().spliterator(), false)
-				.map(this::fromDocumentToSubscriber).collect(Collectors.toList());
+				.map(this::fromDocumentToSubscriber).toList();
 	}
 
 	private Subscriber fromDocumentToSubscriber(Document document) {

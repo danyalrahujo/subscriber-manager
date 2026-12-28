@@ -6,7 +6,6 @@ import static org.awaitility.Awaitility.await;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.bson.Document;
@@ -69,8 +68,8 @@ public class SubscriberControllerRaceConditionIT {
 			} catch (MongoWriteException e) {
 				e.printStackTrace();
 			}
-		})).peek(t -> t.start()).collect(Collectors.toList());
-		await().atMost(10, SECONDS).until(() -> threads.stream().noneMatch(t -> t.isAlive()));
+		})).peek(Thread::start).toList();
+		await().atMost(10, SECONDS).until(() -> threads.stream().noneMatch(Thread::isAlive));
 		assertThat(subscriberRepository.findAll()).containsExactly(subscriber);
 	}
 }
