@@ -6,8 +6,8 @@ import com.example.subscribermanager.view.SubscriberView;
 
 public class SubscriberController {
 
-	private SubscriberView subscriberView;
-	private SubscriberRepository subscriberRepository;
+	private final SubscriberView subscriberView;
+	private final SubscriberRepository subscriberRepository;
 
 	public SubscriberController(SubscriberView subscriberView, SubscriberRepository subscriberRepository) {
 		this.subscriberView = subscriberView;

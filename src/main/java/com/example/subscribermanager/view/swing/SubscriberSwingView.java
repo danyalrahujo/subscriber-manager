@@ -27,23 +27,23 @@ public class SubscriberSwingView extends JFrame implements SubscriberView {
 
 	private static final long serialVersionUID = 1L;
 
-	private JTextField txtId;
-	private JTextField txtName;
-	private JTextField txtEmail;
-	private JTextField txtSubscriptionType;
-	private JTextField txtStartDate;
-	private JTextField txtEndDate;
-	private JTextField txtStatus;
+	private final JTextField txtId;
+	private final JTextField txtName;
+	private final JTextField txtEmail;
+	private final JTextField txtSubscriptionType;
+	private final JTextField txtStartDate;
+	private final JTextField txtEndDate;
+	private final JTextField txtStatus;
 
-	private JButton btnAdd;
-	private JButton btnCancel;
-	private JButton btnUpdateSelected;
-	private JButton btnDeleteSelected;
+	private final JButton btnAdd;
+	private final JButton btnCancel;
+	private final JButton btnUpdateSelected;
+	private final JButton btnDeleteSelected;
 
-	private JLabel lblErrorMessage;
+	private final JLabel lblErrorMessage;
 
-	private JList<Subscriber> listSubscribers;
-	private DefaultListModel<Subscriber> listSubscribersModel;
+	private final JList<Subscriber> listSubscribers;
+	private final DefaultListModel<Subscriber> listSubscribersModel;
 	private transient SubscriberController subscriberController;
 
 	DefaultListModel<Subscriber> getListSubscribersModel() {

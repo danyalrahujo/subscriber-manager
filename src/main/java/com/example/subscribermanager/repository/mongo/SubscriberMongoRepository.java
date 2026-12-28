@@ -17,7 +17,7 @@ public class SubscriberMongoRepository implements SubscriberRepository {
 	public static final String DATABASE_NAME = "subscriber_manager";
 	public static final String COLLECTION_NAME = "subscriber";
 
-	private MongoCollection<Document> subscriberCollection;
+	private final MongoCollection<Document> subscriberCollection;
 
 	public SubscriberMongoRepository(MongoClient client, String databaseName, String collectionName) {
 		subscriberCollection = client.getDatabase(databaseName).getCollection(collectionName);
