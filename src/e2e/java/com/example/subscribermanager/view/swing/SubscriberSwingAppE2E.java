@@ -24,7 +24,7 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.testcontainers.containers.MongoDBContainer;
-
+import com.mongodb.client.model.Filters;
 import com.mongodb.MongoClient;
 
 @RunWith(GUITestRunner.class)
@@ -85,6 +85,10 @@ public class SubscriberSwingAppE2E extends AssertJSwingJUnitTestCase {
 						.append("endDate", toDate(LocalDate.of(2027, 12, 25))).append("status", "active"));
 	}
 
+	private void removeTestSubscriberFromDatabase(String id) {
+		mongoClient.getDatabase(DB_NAME).getCollection(COLLECTION_NAME).deleteOne(Filters.eq("id", id));
+	}
+
 	private Date toDate(LocalDate localDate) {
 		return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 	}
@@ -128,5 +132,17 @@ public class SubscriberSwingAppE2E extends AssertJSwingJUnitTestCase {
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
 		await().atMost(5, TimeUnit.SECONDS).untilAsserted(
 				() -> assertThat(window.list().contents()).noneMatch(e -> e.contains(SUBSCRIBER_FIXTURE_1_NAME)));
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteButtonError() {
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list().contents())
+				.anySatisfy(e -> assertThat(e).contains(SUBSCRIBER_FIXTURE_1_NAME)));
+		window.list().selectItem(Pattern.compile(".*" + SUBSCRIBER_FIXTURE_1_NAME + ".*"));
+		removeTestSubscriberFromDatabase(SUBSCRIBER_FIXTURE_1_ID);
+		window.button(JButtonMatcher.withText("Delete Selected")).click();
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.label("errorMessageLabel").text())
+				.contains(SUBSCRIBER_FIXTURE_1_ID, SUBSCRIBER_FIXTURE_1_NAME));
 	}
 }
