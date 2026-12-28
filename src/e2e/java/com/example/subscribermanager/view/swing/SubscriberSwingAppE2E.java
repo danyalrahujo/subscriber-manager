@@ -145,4 +145,19 @@ public class SubscriberSwingAppE2E extends AssertJSwingJUnitTestCase {
 		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.label("errorMessageLabel").text())
 				.contains(SUBSCRIBER_FIXTURE_1_ID, SUBSCRIBER_FIXTURE_1_NAME));
 	}
+
+	@Test
+	@GUITest
+	public void testUpdateButtonSuccess() {
+		await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> assertThat(window.list().contents())
+				.anySatisfy(e -> assertThat(e).contains(SUBSCRIBER_FIXTURE_1_NAME)));
+		window.list().selectItem(Pattern.compile(".*" + SUBSCRIBER_FIXTURE_1_NAME + ".*"));
+		window.textBox("nameTextBox").setText("updated subscriber");
+		window.textBox("emailTextBox").setText("updated.subscriber@example.com");
+		window.button(JButtonMatcher.withText("Update Selected")).click();
+		await().atMost(5, TimeUnit.SECONDS)
+				.untilAsserted(() -> assertThat(window.list().contents())
+						.anySatisfy(e -> assertThat(e).contains(SUBSCRIBER_FIXTURE_1_ID, "updated subscriber"))
+						.noneMatch(e -> e.contains(SUBSCRIBER_FIXTURE_1_NAME)));
+	}
 }
